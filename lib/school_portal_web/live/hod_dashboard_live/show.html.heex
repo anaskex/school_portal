@@ -1,0 +1,25 @@
+<.header>
+  Hod dashboard {@hod_dashboard.id}
+  <:subtitle>This is a hod_dashboard record from your database.</:subtitle>
+  <:actions>
+    <.link patch={~p"/hod_dashboards/#{@hod_dashboard}/show/edit"} phx-click={JS.push_focus()}>
+      <.button>Edit hod_dashboard</.button>
+    </.link>
+  </:actions>
+</.header>
+
+<.list>
+</.list>
+
+<.back navigate={~p"/hod_dashboards"}>Back to hod_dashboards</.back>
+
+<.modal :if={@live_action == :edit} id="hod_dashboard-modal" show on_cancel={JS.patch(~p"/hod_dashboards/#{@hod_dashboard}")}>
+  <.live_component
+    module={SchoolPortalWeb.HodDashboardLive.FormComponent}
+    id={@hod_dashboard.id}
+    title={@page_title}
+    action={@live_action}
+    hod_dashboard={@hod_dashboard}
+    patch={~p"/hod_dashboards/#{@hod_dashboard}"}
+  />
+</.modal>

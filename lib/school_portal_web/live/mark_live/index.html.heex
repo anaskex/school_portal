@@ -1,0 +1,42 @@
+<.header>
+  Listing Marks
+  <:actions>
+    <.link patch={~p"/marks/new"}>
+      <.button>New Mark</.button>
+    </.link>
+  </:actions>
+</.header>
+
+<.table
+  id="marks"
+  rows={@streams.marks}
+  row_click={fn {_id, mark} -> JS.navigate(~p"/marks/#{mark}") end}
+>
+  <:col :let={{_id, mark}} label="Assessment type">{mark.assessment_type}</:col>
+  <:col :let={{_id, mark}} label="Score">{mark.score}</:col>
+  <:action :let={{_id, mark}}>
+    <div class="sr-only">
+      <.link navigate={~p"/marks/#{mark}"}>Show</.link>
+    </div>
+    <.link patch={~p"/marks/#{mark}/edit"}>Edit</.link>
+  </:action>
+  <:action :let={{id, mark}}>
+    <.link
+      phx-click={JS.push("delete", value: %{id: mark.id}) |> hide("##{id}")}
+      data-confirm="Are you sure?"
+    >
+      Delete
+    </.link>
+  </:action>
+</.table>
+
+<.modal :if={@live_action in [:new, :edit]} id="mark-modal" show on_cancel={JS.patch(~p"/marks")}>
+  <.live_component
+    module={SchoolPortalWeb.MarkLive.FormComponent}
+    id={@mark.id || :new}
+    title={@page_title}
+    action={@live_action}
+    mark={@mark}
+    patch={~p"/marks"}
+  />
+</.modal>

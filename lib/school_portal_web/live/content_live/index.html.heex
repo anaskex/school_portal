@@ -1,0 +1,43 @@
+<.header>
+  Listing Contents
+  <:actions>
+    <.link patch={~p"/contents/new"}>
+      <.button>New Content</.button>
+    </.link>
+  </:actions>
+</.header>
+
+<.table
+  id="contents"
+  rows={@streams.contents}
+  row_click={fn {_id, content} -> JS.navigate(~p"/contents/#{content}") end}
+>
+  <:col :let={{_id, content}} label="Title">{content.title}</:col>
+  <:col :let={{_id, content}} label="Type">{content.type}</:col>
+  <:col :let={{_id, content}} label="File path">{content.file_path}</:col>
+  <:action :let={{_id, content}}>
+    <div class="sr-only">
+      <.link navigate={~p"/contents/#{content}"}>Show</.link>
+    </div>
+    <.link patch={~p"/contents/#{content}/edit"}>Edit</.link>
+  </:action>
+  <:action :let={{id, content}}>
+    <.link
+      phx-click={JS.push("delete", value: %{id: content.id}) |> hide("##{id}")}
+      data-confirm="Are you sure?"
+    >
+      Delete
+    </.link>
+  </:action>
+</.table>
+
+<.modal :if={@live_action in [:new, :edit]} id="content-modal" show on_cancel={JS.patch(~p"/contents")}>
+  <.live_component
+    module={SchoolPortalWeb.ContentLive.FormComponent}
+    id={@content.id || :new}
+    title={@page_title}
+    action={@live_action}
+    content={@content}
+    patch={~p"/contents"}
+  />
+</.modal>

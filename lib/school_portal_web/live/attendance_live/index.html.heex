@@ -1,0 +1,42 @@
+<.header>
+  Listing Attendances
+  <:actions>
+    <.link patch={~p"/attendances/new"}>
+      <.button>New Attendance</.button>
+    </.link>
+  </:actions>
+</.header>
+
+<.table
+  id="attendances"
+  rows={@streams.attendances}
+  row_click={fn {_id, attendance} -> JS.navigate(~p"/attendances/#{attendance}") end}
+>
+  <:col :let={{_id, attendance}} label="Present">{attendance.present}</:col>
+  <:col :let={{_id, attendance}} label="Date">{attendance.date}</:col>
+  <:action :let={{_id, attendance}}>
+    <div class="sr-only">
+      <.link navigate={~p"/attendances/#{attendance}"}>Show</.link>
+    </div>
+    <.link patch={~p"/attendances/#{attendance}/edit"}>Edit</.link>
+  </:action>
+  <:action :let={{id, attendance}}>
+    <.link
+      phx-click={JS.push("delete", value: %{id: attendance.id}) |> hide("##{id}")}
+      data-confirm="Are you sure?"
+    >
+      Delete
+    </.link>
+  </:action>
+</.table>
+
+<.modal :if={@live_action in [:new, :edit]} id="attendance-modal" show on_cancel={JS.patch(~p"/attendances")}>
+  <.live_component
+    module={SchoolPortalWeb.AttendanceLive.FormComponent}
+    id={@attendance.id || :new}
+    title={@page_title}
+    action={@live_action}
+    attendance={@attendance}
+    patch={~p"/attendances"}
+  />
+</.modal>

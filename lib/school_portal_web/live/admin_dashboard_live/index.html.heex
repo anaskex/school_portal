@@ -1,0 +1,40 @@
+<.header>
+  Listing Admin dashboards
+  <:actions>
+    <.link patch={~p"/admin_dashboards/new"}>
+      <.button>New Admin dashboard</.button>
+    </.link>
+  </:actions>
+</.header>
+
+<.table
+  id="admin_dashboards"
+  rows={@streams.admin_dashboards}
+  row_click={fn {_id, admin_dashboard} -> JS.navigate(~p"/admin_dashboards/#{admin_dashboard}") end}
+>
+  <:action :let={{_id, admin_dashboard}}>
+    <div class="sr-only">
+      <.link navigate={~p"/admin_dashboards/#{admin_dashboard}"}>Show</.link>
+    </div>
+    <.link patch={~p"/admin_dashboards/#{admin_dashboard}/edit"}>Edit</.link>
+  </:action>
+  <:action :let={{id, admin_dashboard}}>
+    <.link
+      phx-click={JS.push("delete", value: %{id: admin_dashboard.id}) |> hide("##{id}")}
+      data-confirm="Are you sure?"
+    >
+      Delete
+    </.link>
+  </:action>
+</.table>
+
+<.modal :if={@live_action in [:new, :edit]} id="admin_dashboard-modal" show on_cancel={JS.patch(~p"/admin_dashboards")}>
+  <.live_component
+    module={SchoolPortalWeb.AdminDashboardLive.FormComponent}
+    id={@admin_dashboard.id || :new}
+    title={@page_title}
+    action={@live_action}
+    admin_dashboard={@admin_dashboard}
+    patch={~p"/admin_dashboards"}
+  />
+</.modal>

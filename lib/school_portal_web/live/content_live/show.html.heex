@@ -1,0 +1,28 @@
+<.header>
+  Content {@content.id}
+  <:subtitle>This is a content record from your database.</:subtitle>
+  <:actions>
+    <.link patch={~p"/contents/#{@content}/show/edit"} phx-click={JS.push_focus()}>
+      <.button>Edit content</.button>
+    </.link>
+  </:actions>
+</.header>
+
+<.list>
+  <:item title="Title">{@content.title}</:item>
+  <:item title="Type">{@content.type}</:item>
+  <:item title="File path">{@content.file_path}</:item>
+</.list>
+
+<.back navigate={~p"/contents"}>Back to contents</.back>
+
+<.modal :if={@live_action == :edit} id="content-modal" show on_cancel={JS.patch(~p"/contents/#{@content}")}>
+  <.live_component
+    module={SchoolPortalWeb.ContentLive.FormComponent}
+    id={@content.id}
+    title={@page_title}
+    action={@live_action}
+    content={@content}
+    patch={~p"/contents/#{@content}"}
+  />
+</.modal>

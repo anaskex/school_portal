@@ -1,0 +1,27 @@
+<.header>
+  Mark {@mark.id}
+  <:subtitle>This is a mark record from your database.</:subtitle>
+  <:actions>
+    <.link patch={~p"/marks/#{@mark}/show/edit"} phx-click={JS.push_focus()}>
+      <.button>Edit mark</.button>
+    </.link>
+  </:actions>
+</.header>
+
+<.list>
+  <:item title="Assessment type">{@mark.assessment_type}</:item>
+  <:item title="Score">{@mark.score}</:item>
+</.list>
+
+<.back navigate={~p"/marks"}>Back to marks</.back>
+
+<.modal :if={@live_action == :edit} id="mark-modal" show on_cancel={JS.patch(~p"/marks/#{@mark}")}>
+  <.live_component
+    module={SchoolPortalWeb.MarkLive.FormComponent}
+    id={@mark.id}
+    title={@page_title}
+    action={@live_action}
+    mark={@mark}
+    patch={~p"/marks/#{@mark}"}
+  />
+</.modal>

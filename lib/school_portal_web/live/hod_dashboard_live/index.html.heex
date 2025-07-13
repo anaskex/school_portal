@@ -1,0 +1,40 @@
+<.header>
+  Listing Hod dashboards
+  <:actions>
+    <.link patch={~p"/hod_dashboards/new"}>
+      <.button>New Hod dashboard</.button>
+    </.link>
+  </:actions>
+</.header>
+
+<.table
+  id="hod_dashboards"
+  rows={@streams.hod_dashboards}
+  row_click={fn {_id, hod_dashboard} -> JS.navigate(~p"/hod_dashboards/#{hod_dashboard}") end}
+>
+  <:action :let={{_id, hod_dashboard}}>
+    <div class="sr-only">
+      <.link navigate={~p"/hod_dashboards/#{hod_dashboard}"}>Show</.link>
+    </div>
+    <.link patch={~p"/hod_dashboards/#{hod_dashboard}/edit"}>Edit</.link>
+  </:action>
+  <:action :let={{id, hod_dashboard}}>
+    <.link
+      phx-click={JS.push("delete", value: %{id: hod_dashboard.id}) |> hide("##{id}")}
+      data-confirm="Are you sure?"
+    >
+      Delete
+    </.link>
+  </:action>
+</.table>
+
+<.modal :if={@live_action in [:new, :edit]} id="hod_dashboard-modal" show on_cancel={JS.patch(~p"/hod_dashboards")}>
+  <.live_component
+    module={SchoolPortalWeb.HodDashboardLive.FormComponent}
+    id={@hod_dashboard.id || :new}
+    title={@page_title}
+    action={@live_action}
+    hod_dashboard={@hod_dashboard}
+    patch={~p"/hod_dashboards"}
+  />
+</.modal>

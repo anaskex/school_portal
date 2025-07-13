@@ -1,0 +1,40 @@
+<.header>
+  Listing Student dashboards
+  <:actions>
+    <.link patch={~p"/student_dashboards/new"}>
+      <.button>New Student dashboard</.button>
+    </.link>
+  </:actions>
+</.header>
+
+<.table
+  id="student_dashboards"
+  rows={@streams.student_dashboards}
+  row_click={fn {_id, student_dashboard} -> JS.navigate(~p"/student_dashboards/#{student_dashboard}") end}
+>
+  <:action :let={{_id, student_dashboard}}>
+    <div class="sr-only">
+      <.link navigate={~p"/student_dashboards/#{student_dashboard}"}>Show</.link>
+    </div>
+    <.link patch={~p"/student_dashboards/#{student_dashboard}/edit"}>Edit</.link>
+  </:action>
+  <:action :let={{id, student_dashboard}}>
+    <.link
+      phx-click={JS.push("delete", value: %{id: student_dashboard.id}) |> hide("##{id}")}
+      data-confirm="Are you sure?"
+    >
+      Delete
+    </.link>
+  </:action>
+</.table>
+
+<.modal :if={@live_action in [:new, :edit]} id="student_dashboard-modal" show on_cancel={JS.patch(~p"/student_dashboards")}>
+  <.live_component
+    module={SchoolPortalWeb.StudentDashboardLive.FormComponent}
+    id={@student_dashboard.id || :new}
+    title={@page_title}
+    action={@live_action}
+    student_dashboard={@student_dashboard}
+    patch={~p"/student_dashboards"}
+  />
+</.modal>

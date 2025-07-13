@@ -1,0 +1,41 @@
+<.header>
+  Listing Assignment submissions
+  <:actions>
+    <.link patch={~p"/assignment_submissions/new"}>
+      <.button>New Assignment submission</.button>
+    </.link>
+  </:actions>
+</.header>
+
+<.table
+  id="assignment_submissions"
+  rows={@streams.assignment_submissions}
+  row_click={fn {_id, assignment_submission} -> JS.navigate(~p"/assignment_submissions/#{assignment_submission}") end}
+>
+  <:col :let={{_id, assignment_submission}} label="File path">{assignment_submission.file_path}</:col>
+  <:action :let={{_id, assignment_submission}}>
+    <div class="sr-only">
+      <.link navigate={~p"/assignment_submissions/#{assignment_submission}"}>Show</.link>
+    </div>
+    <.link patch={~p"/assignment_submissions/#{assignment_submission}/edit"}>Edit</.link>
+  </:action>
+  <:action :let={{id, assignment_submission}}>
+    <.link
+      phx-click={JS.push("delete", value: %{id: assignment_submission.id}) |> hide("##{id}")}
+      data-confirm="Are you sure?"
+    >
+      Delete
+    </.link>
+  </:action>
+</.table>
+
+<.modal :if={@live_action in [:new, :edit]} id="assignment_submission-modal" show on_cancel={JS.patch(~p"/assignment_submissions")}>
+  <.live_component
+    module={SchoolPortalWeb.AssignmentSubmissionLive.FormComponent}
+    id={@assignment_submission.id || :new}
+    title={@page_title}
+    action={@live_action}
+    assignment_submission={@assignment_submission}
+    patch={~p"/assignment_submissions"}
+  />
+</.modal>

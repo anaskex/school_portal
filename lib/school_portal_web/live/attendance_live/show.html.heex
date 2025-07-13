@@ -1,0 +1,27 @@
+<.header>
+  Attendance {@attendance.id}
+  <:subtitle>This is a attendance record from your database.</:subtitle>
+  <:actions>
+    <.link patch={~p"/attendances/#{@attendance}/show/edit"} phx-click={JS.push_focus()}>
+      <.button>Edit attendance</.button>
+    </.link>
+  </:actions>
+</.header>
+
+<.list>
+  <:item title="Present">{@attendance.present}</:item>
+  <:item title="Date">{@attendance.date}</:item>
+</.list>
+
+<.back navigate={~p"/attendances"}>Back to attendances</.back>
+
+<.modal :if={@live_action == :edit} id="attendance-modal" show on_cancel={JS.patch(~p"/attendances/#{@attendance}")}>
+  <.live_component
+    module={SchoolPortalWeb.AttendanceLive.FormComponent}
+    id={@attendance.id}
+    title={@page_title}
+    action={@live_action}
+    attendance={@attendance}
+    patch={~p"/attendances/#{@attendance}"}
+  />
+</.modal>
